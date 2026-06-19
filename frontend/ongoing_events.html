@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClubConnect | Ongoing Events</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'League Spartan', sans-serif;
+      background: linear-gradient(120deg, #0f0c29, #302b63, #24243e);
+      color: white;
+    }
+    .glass {
+      backdrop-filter: blur(20px);
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 1rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+    }
+    .card-hover:hover {
+      transform: scale(1.03);
+      transition: transform 0.3s ease;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <!-- Navbar -->
+  <header class="fixed top-0 w-full bg-white/10 backdrop-blur-md z-50 py-4 px-6 flex justify-between items-center">
+    <h1 class="text-2xl font-bold">ClubConnect</h1>
+    <nav class="space-x-4">
+      <a href="student_dashboard.html" class="font-semibold hover:text-pink-300">Dashboard</a>
+      <a href="upcoming_events.html" class="font-semibold hover:text-pink-300">Upcoming</a>
+      <a href="ongoing_events.html" class="font-semibold text-pink-300">Ongoing</a>
+      <a href="profile.html" class="font-semibold hover:text-pink-300">Profile</a>
+      <a href="login.html" class="bg-red-500 px-3 py-1 rounded hover:bg-red-600">Logout</a>
+    </nav>
+  </header>
+
+  <main class="flex-grow pt-24 px-4 sm:px-8">
+    <h2 class="text-3xl font-bold text-center mb-8">Ongoing Events</h2>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
+      <!-- Ongoing Event Cards -->
+      <div class="glass p-6 text-center cursor-pointer card-hover">
+        <h3 class="text-2xl font-semibold mb-2">🎮 Game Night</h3>
+        <p class="mb-2">Join us for a night of fun-filled gaming and challenges!</p>
+        <p class="font-semibold text-pink-300">Starts: 8:00 PM</p>
+      </div>
+
+      <div class="glass p-6 text-center cursor-pointer card-hover">
+        <h3 class="text-2xl font-semibold mb-2">🎤 Open Mic</h3>
+        <p class="mb-2">Show your talent and enjoy an evening of performances!</p>
+        <p class="font-semibold text-pink-300">Starts: 7:30 PM</p>
+      </div>
+
+      <div class="glass p-6 text-center cursor-pointer card-hover">
+        <h3 class="text-2xl font-semibold mb-2">📚 Study Group</h3>
+        <p class="mb-2">Collaborate and study with peers for upcoming exams.</p>
+        <p class="font-semibold text-pink-300">Starts: 6:00 PM</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="text-center py-4 bg-black/80">
+    &copy; 2025 ClubConnect. All rights reserved.
+  </footer>
+</body>
+</html>

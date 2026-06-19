@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClubConnect | Register</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'League Spartan', sans-serif;
+            background: linear-gradient(120deg, #0f0c29, #302b63, #24243e);
+            color: white;
+        }
+        .glass {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+        }
+        .role-btn {
+            transition: all 0.3s ease;
+        }
+        .role-btn.active {
+            background-color: #ec4899;
+            color: white;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen px-4">
+    <div class="glass max-w-md w-full p-8">
+        <h1 class="text-3xl font-bold text-center mb-6">ClubConnect Registration</h1>
+        
+        <!-- Role Selection -->
+        <div class="flex justify-center space-x-4 mb-6">
+            <button id="studentBtn" class="role-btn active px-6 py-2 rounded-lg bg-white/10 hover:bg-pink-500">
+                Student
+            </button>
+            <button id="adminBtn" class="role-btn px-6 py-2 rounded-lg bg-white/10 hover:bg-pink-500">
+                Club Admin
+            </button>
+        </div>
+
+        <form id="registerForm" class="space-y-4">
+            <!-- Student Fields -->
+            <div id="studentFields">
+                <div>
+                    <label for="studentId" class="block mb-1 font-semibold">Student ID</label>
+                    <input type="text" id="studentId" name="studentId" placeholder="Enter your student ID" required 
+                        class="w-full p-3 rounded bg-white text-black" />
+                </div>
+                <div>
+                    <label for="department" class="block mb-1 font-semibold">Department</label>
+                    <input type="text" id="department" name="department" placeholder="Enter your department" required 
+                        class="w-full p-3 rounded bg-white text-black" />
+                </div>
+            </div>
+
+            <!-- Admin Fields -->
+            <div id="adminFields" class="hidden">
+                <div>
+                    <label for="facultyId" class="block mb-1 font-semibold">Faculty ID</label>
+                    <input type="text" id="facultyId" name="facultyId" placeholder="Enter your faculty ID" 
+                        class="w-full p-3 rounded bg-white text-black" />
+                </div>
+                <div>
+                    <label for="clubName" class="block mb-1 font-semibold">Club Name</label>
+                    <input type="text" id="clubName" name="clubName" placeholder="Enter your club name" 
+                        class="w-full p-3 rounded bg-white text-black" />
+                </div>
+            </div>
+
+            <!-- Common Fields -->
+            <div>
+                <label for="name" class="block mb-1 font-semibold">Full Name</label>
+                <input type="text" id="name" name="name" placeholder="Enter your full name" required 
+                    class="w-full p-3 rounded bg-white text-black" />
+            </div>
+            
+            <div>
+                <label for="email" class="block mb-1 font-semibold">Email</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required 
+                    class="w-full p-3 rounded bg-white text-black" />
+            </div>
+            
+            <div>
+                <label for="password" class="block mb-1 font-semibold">Password</label>
+                <input type="password" id="password" name="password" placeholder="••••••••" required 
+                    class="w-full p-3 rounded bg-white text-black" />
+            </div>
+
+            <div>
+                <label for="confirmPassword" class="block mb-1 font-semibold">Confirm Password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" placeholder="••••••••" required 
+                    class="w-full p-3 rounded bg-white text-black" />
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="w-full bg-pink-500 hover:bg-pink-600 transition py-3 rounded text-white font-semibold">
+                Register
+            </button>
+        </form>
+
+        <p class="text-center mt-4">
+            Already have an account? <a href="login.html" class="text-pink-300 hover:text-pink-400">Login here</a>
+        </p>
+    </div>
+
+    <script>
+        let selectedRole = 'student';
+        
+        // Role selection buttons
+        document.getElementById('studentBtn').addEventListener('click', () => {
+            selectedRole = 'student';
+            document.getElementById('studentBtn').classList.add('active');
+            document.getElementById('adminBtn').classList.remove('active');
+            document.getElementById('studentFields').classList.remove('hidden');
+            document.getElementById('adminFields').classList.add('hidden');
+            document.getElementById('studentId').required = true;
+            document.getElementById('department').required = true;
+            document.getElementById('facultyId').required = false;
+            document.getElementById('clubName').required = false;
+        });
+
+        document.getElementById('adminBtn').addEventListener('click', () => {
+            selectedRole = 'admin';
+            document.getElementById('adminBtn').classList.add('active');
+            document.getElementById('studentBtn').classList.remove('active');
+            document.getElementById('adminFields').classList.remove('hidden');
+            document.getElementById('studentFields').classList.add('hidden');
+            document.getElementById('facultyId').required = true;
+            document.getElementById('clubName').required = true;
+            document.getElementById('studentId').required = false;
+            document.getElementById('department').required = false;
+        });
+
+        // Registration form submission
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (password !== confirmPassword) {
+                alert('Passwords do not match!');
+                return;
+            }
+
+            const formData = {
+                Username: document.getElementById('name').value,
+                Email: document.getElementById('email').value,
+                Password: password,
+                Role: selectedRole
+            };
+
+            if (selectedRole === 'student') {
+                formData.StudentID = document.getElementById('studentId').value;
+                formData.Department = document.getElementById('department').value;
+            } else {
+                formData.FacultyID = document.getElementById('facultyId').value;
+                formData.ClubName = document.getElementById('clubName').value;
+            }
+
+            try {
+                const response = await fetch('http://localhost:5000/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || 'Registration failed');
+                }
+
+                const data = await response.json();
+                if (data.token) {
+                    localStorage.setItem('token', data.token);
+                    alert('Registration successful! Please login.');
+                    window.location.href = 'login.html';
+                } else {
+                    throw new Error('No token received');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert(error.message || 'An error occurred during registration');
+            }
+        });
+    </script>
+</body>
+</html> 

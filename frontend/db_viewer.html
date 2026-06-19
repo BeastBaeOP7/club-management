@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Viewer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-6xl mx-auto">
+        <h1 class="text-3xl font-bold mb-6">Database Tables</h1>
+        
+        <div class="grid grid-cols-1 gap-6">
+            <div id="tablesList" class="space-y-6">
+                <!-- Tables will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadTables() {
+            try {
+                const response = await fetch('http://localhost:5000/api/db-dump', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                const tablesDiv = document.getElementById('tablesList');
+                tablesDiv.innerHTML = '';
+
+                for (const [tableName, rows] of Object.entries(data)) {
+                    if (rows.error) {
+                        tablesDiv.innerHTML += `
+                            <div class="bg-white p-6 rounded-lg shadow">
+                                <h2 class="text-xl font-semibold mb-4">${tableName}</h2>
+                                <p class="text-red-500">Error: ${rows.error}</p>
+                            </div>
+                        `;
+                        continue;
+                    }
+
+                    if (rows.length === 0) {
+                        tablesDiv.innerHTML += `
+                            <div class="bg-white p-6 rounded-lg shadow">
+                                <h2 class="text-xl font-semibold mb-4">${tableName}</h2>
+                                <p>No data available</p>
+                            </div>
+                        `;
+                        continue;
+                    }
+
+                    const headers = Object.keys(rows[0]);
+                    const tableHTML = `
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h2 class="text-xl font-semibold mb-4">${tableName}</h2>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full">
+                                    <thead>
+                                        <tr class="bg-gray-50">
+                                            ${headers.map(header => `
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                    ${header}
+                                                </th>
+                                            `).join('')}
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white divide-y divide-gray-200">
+                                        ${rows.map(row => `
+                                            <tr>
+                                                ${headers.map(header => `
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                        ${row[header]}
+                                                    </td>
+                                                `).join('')}
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                    tablesDiv.innerHTML += tableHTML;
+                }
+            } catch (error) {
+                console.error('Error loading tables:', error);
+                document.getElementById('tablesList').innerHTML = `
+                    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+                        Error loading database tables: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // Load tables when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+            loadTables();
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - ClubConnect</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'League Spartan', sans-serif;
+      background: linear-gradient(120deg, #0f0c29, #302b63, #24243e);
+      color: white;
+    }
+    .glass {
+      backdrop-filter: blur(20px);
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 1rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+    }
+    .card-hover:hover {
+      transform: scale(1.03);
+      transition: transform 0.3s ease;
+    }
+    .tab {
+      cursor: pointer;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      transition: all 0.3s ease;
+    }
+    .tab.active {
+      background-color: #ec4899;
+      color: white;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4">
+  <div class="container mx-auto">
+    <!-- Header -->
+    <header class="flex justify-between items-center mb-8">
+      <h1 class="text-3xl font-bold">Admin Dashboard</h1>
+      <button id="logoutBtn" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded">Logout</button>
+    </header>
+
+    <!-- Tabs -->
+    <div class="flex space-x-4 mb-6">
+      <div id="clubTab" class="tab active" onclick="switchTab('club')">Club Management</div>
+      <div id="eventsTab" class="tab" onclick="switchTab('events')">Events Management</div>
+    </div>
+
+    <!-- Club Management Section -->
+    <div id="clubSection" class="space-y-6">
+      <!-- My Club Section -->
+      <div class="glass p-6">
+        <h2 class="text-2xl font-semibold mb-4">My Club</h2>
+        <div id="myClub" class="space-y-4">
+          <!-- Club details will be loaded here -->
+        </div>
+      </div>
+
+      <!-- Pending Applications Section -->
+      <div class="glass p-6">
+        <h2 class="text-2xl font-semibold mb-4">Pending Applications</h2>
+        <div id="pendingApplications" class="space-y-4">
+          <!-- Pending applications will be loaded here -->
+        </div>
+      </div>
+
+      <!-- Club Members Section -->
+      <div id="clubMembers" class="glass p-6">
+        <h2 class="text-2xl font-semibold mb-4">Club Members</h2>
+        <div id="clubMembersList" class="space-y-4">
+          <!-- Club members will be loaded here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Events Management Section -->
+    <div id="eventsSection" class="hidden space-y-6">
+      <!-- Events Section -->
+      <div class="glass p-6">
+        <h2 class="text-2xl font-semibold mb-4">Events</h2>
+        <button onclick="showAddEventModal()" class="mb-4 bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded">
+          Add New Event
+        </button>
+        <div id="eventsList" class="space-y-4">
+          <!-- Events will be loaded here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Member Modal -->
+  <div id="addMemberModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center">
+    <div class="glass p-6 max-w-md w-full">
+      <h3 class="text-xl font-semibold mb-4">Add New Member</h3>
+      <form id="addMemberForm" class="space-y-4">
+        <div>
+          <label class="block mb-1">Student ID</label>
+          <input type="text" id="studentId" required class="w-full p-2 rounded bg-white text-black">
+        </div>
+        <div>
+          <label class="block mb-1">Role</label>
+          <select id="memberRole" required class="w-full p-2 rounded bg-white text-black">
+            <option value="member">Member</option>
+            <option value="treasurer">Treasurer</option>
+            <option value="secretary">Secretary</option>
+            <option value="vice_president">Vice President</option>
+          </select>
+        </div>
+        <div class="flex justify-end space-x-2">
+          <button type="button" onclick="hideAddMemberModal()" class="bg-gray-500 hover:bg-gray-600 px-4 py-2 rounded">
+            Cancel
+          </button>
+          <button type="submit" class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded">
+            Add Member
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Event Modal -->
+  <div id="addEventModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center">
+    <div class="glass p-6 max-w-md w-full">
+      <h3 class="text-xl font-semibold mb-4">Add New Event</h3>
+      <form id="addEventForm" class="space-y-4">
+        <div>
+          <label class="block mb-1">Event Name</label>
+          <input type="text" id="eventName" required class="w-full p-2 rounded bg-white text-black">
+        </div>
+        <div>
+          <label class="block mb-1">Date</label>
+          <input type="datetime-local" id="eventDate" required class="w-full p-2 rounded bg-white text-black">
+        </div>
+        <div>
+          <label class="block mb-1">Venue</label>
+          <input type="text" id="eventVenue" required class="w-full p-2 rounded bg-white text-black">
+        </div>
+        <div class="flex justify-end space-x-2">
+          <button type="button" onclick="hideAddEventModal()" class="bg-gray-500 hover:bg-gray-600 px-4 py-2 rounded">
+            Cancel
+          </button>
+          <button type="submit" class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded">
+            Add Event
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Club Modal -->
+  <div id="addClubModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center">
+    <div class="glass p-6 max-w-md w-full">
+      <h3 class="text-xl font-semibold mb-4">Create Your Club</h3>
+      <form id="addClubForm" class="space-y-4">
+        <div>
+          <label class="block mb-1">Club Name</label>
+          <input type="text" id="clubName" required class="w-full p-2 rounded bg-white text-black">
+        </div>
+        <div>
+          <label class="block mb-1">Domain (Optional)</label>
+          <input type="text" id="clubDomain" class="w-full p-2 rounded bg-white text-black">
+        </div>
+        <div class="flex justify-end space-x-2">
+          <button type="button" onclick="hideAddClubModal()" class="bg-gray-500 hover:bg-gray-600 px-4 py-2 rounded">
+            Cancel
+          </button>
+          <button type="submit" class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded">
+            Create Club
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Check if user is logged in and is admin
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = 'login.html';
+    }
+
+    // Decode token to get user info
+    const tokenData = JSON.parse(atob(token.split('.')[1]));
+    if (tokenData.Role !== 'admin') {
+      window.location.href = 'login.html';
+    }
+
+    const facultyId = tokenData.FacultyID;
+
+    // Logout functionality
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('token');
+      window.location.href = 'login.html';
+    });
+
+    // Tab switching
+    function switchTab(tab) {
+      if (tab === 'club') {
+        document.getElementById('clubSection').classList.remove('hidden');
+        document.getElementById('eventsSection').classList.add('hidden');
+        document.getElementById('clubTab').classList.add('active');
+        document.getElementById('eventsTab').classList.remove('active');
+      } else {
+        document.getElementById('eventsSection').classList.remove('hidden');
+        document.getElementById('clubSection').classList.add('hidden');
+        document.getElementById('eventsTab').classList.add('active');
+        document.getElementById('clubTab').classList.remove('active');
+      }
+    }
+
+    // Modal functions
+    function showAddMemberModal() {
+      document.getElementById('addMemberModal').classList.remove('hidden');
+    }
+
+    function hideAddMemberModal() {
+      document.getElementById('addMemberModal').classList.add('hidden');
+    }
+
+    function showAddEventModal() {
+      document.getElementById('addEventModal').classList.remove('hidden');
+      // Add a display for the current club
+      const clubInfoDisplay = document.createElement('div');
+      clubInfoDisplay.className = 'mb-2 text-sm text-gray-300';
+      clubInfoDisplay.textContent = `Creating event for your club`;
+      document.getElementById('addEventForm').insertBefore(clubInfoDisplay, document.getElementById('addEventForm').firstChild);
+    }
+
+    function hideAddEventModal() {
+      document.getElementById('addEventModal').classList.add('hidden');
+      // Remove the club info display
+      const clubInfoDisplay = document.querySelector('#addEventForm .text-gray-300');
+      if (clubInfoDisplay) {
+        clubInfoDisplay.remove();
+      }
+    }
+
+    // Fetch and display club details
+    async function fetchClubDetails() {
+      try {
+        const response = await fetch(`http://localhost:5000/clubs/faculty/${facultyId}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (!response.ok) {
+          if (response.status === 401) {
+            // Token expired or invalid
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+            return;
+          }
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const club = await response.json();
+        const myClubDiv = document.getElementById('myClub');
+        
+        if (club) {
+          myClubDiv.innerHTML = `
+            <div class="glass p-4">
+              <h3 class="font-semibold">${club.ClubName}</h3>
+              <p>Club ID: ${club.ClubID}</p>
+              <p>Domain: ${club.Domain || 'Not specified'}</p>
+              <p>Advisor: ${club.FacultyAdvisor}</p>
+            </div>
+          `;
+        } else {
+          myClubDiv.innerHTML = '<p class="text-center">No club found</p>';
+        }
+      } catch (error) {
+        console.error('Error fetching club details:', error);
+        document.getElementById('myClub').innerHTML = '<p class="text-red-500">Error loading club details</p>';
+      }
+    }
+
+    // Fetch and display events
+    async function loadEvents() {
+      try {
+        // First get the club for this faculty
+        const clubResponse = await fetch(`http://localhost:5000/clubs/faculty/${facultyId}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        if (!clubResponse.ok) {
+          throw new Error(`HTTP error! status: ${clubResponse.status}`);
+        }
+        
+        const club = await clubResponse.json();
+        
+        if (!club) {
+          document.getElementById('eventsList').innerHTML = '<p class="text-center">No club found. Please create a club first.</p>';
+          return;
+        }
+
+        // Then get events for this club
+        const eventsResponse = await fetch(`http://localhost:5000/clubs/${club.ClubID}/events`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        if (!eventsResponse.ok) {
+          throw new Error(`HTTP error! status: ${eventsResponse.status}`);
+        }
+        
+        const events = await eventsResponse.json();
+        const eventsList = document.getElementById('eventsList');
+        
+        if (!events || events.length === 0) {
+          eventsList.innerHTML = '<p class="text-center">No events available at the moment.</p>';
+          return;
+        }
+
+        eventsList.innerHTML = events.map(event => `
+          <div class="glass p-4 card-hover">
+            <h3 class="font-semibold">${event.EventName}</h3>
+            <p>Date: ${new Date(event.Date).toLocaleDateString()}</p>
+            <p>Venue: ${event.Venue || 'Not specified'}</p>
+            <div class="mt-2 space-x-2">
+              <button onclick="viewRegistrations(${event.EventID})" class="bg-blue-500 hover:bg-blue-600 px-3 py-1 rounded">
+                View Registrations
+              </button>
+              <button onclick="deleteEvent(${event.EventID})" class="bg-red-500 hover:bg-red-600 px-3 py-1 rounded">
+                Delete Event
+              </button>
+            </div>
+          </div>
+        `).join('');
+      } catch (error) {
+        console.error('Error loading events:', error);
+        document.getElementById('eventsList').innerHTML = '<p class="text-red-500">Error loading events</p>';
+      }
+    }
+
+    // Add event form submission
+    document.getElementById('addEventForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const eventName = document.getElementById('eventName').value;
+      const eventDate = document.getElementById('eventDate').value;
+      const eventVenue = document.getElementById('eventVenue').value;
+      
+      try {
+        const response = await fetch('http://localhost:5000/events', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            EventName: eventName,
+            eventDate: eventDate,
+            Venue: eventVenue
+          })
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.message || 'Failed to create event');
+        }
+
+        const result = await response.json();
+        alert(result.message);
+        
+        // Hide modal and refresh events list
+        hideAddEventModal();
+        await loadEvents();
+        
+        // Reset form
+        document.getElementById('addEventForm').reset();
+      } catch (error) {
+        console.error('Error creating event:', error);
+        alert('Error creating event: ' + error.message);
+      }
+    });
+
+    // View event registrations
+    async function viewRegistrations(eventId) {
+      try {
+        console.log('Fetching registrations for event:', eventId);
+        const response = await fetch(`http://localhost:5000/events/${eventId}/registrations`, {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.message || 'Failed to fetch registrations');
+        }
+
+        const registrations = await response.json();
+        console.log('Received registrations:', registrations);
+
+        if (!Array.isArray(registrations)) {
+          throw new Error('Invalid response format');
+        }
+
+        // Create modal content
+        const modalContent = `
+          <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+            <div class="glass p-6 max-w-2xl w-full">
+              <h3 class="text-2xl font-semibold mb-4">Event Registrations</h3>
+              <div class="space-y-4">
+                ${registrations.length === 0 ? 
+                  '<p class="text-center">No registrations yet.</p>' :
+                  registrations.map(reg => `
+                    <div class="glass p-4">
+                      <p><strong>Student:</strong> ${reg.StudentName}</p>
+                      <p><strong>Email:</strong> ${reg.StudentEmail}</p>
+                      <p><strong>Registered on:</strong> ${new Date(reg.RegistrationDate).toLocaleString()}</p>
+                    </div>
+                  `).join('')
+                }
+                <div class="flex justify-end">
+                  <button onclick="closeModal()" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded">
+                    Close
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Create and show modal
+        const modal = document.createElement('div');
+        modal.id = 'registrationsModal';
+        modal.innerHTML = modalContent;
+        document.body.appendChild(modal);
+      } catch (error) {
+        console.error('Error fetching registrations:', error);
+        alert('Error fetching registrations: ' + error.message);
+      }
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('registrationsModal');
+      if (modal) {
+        modal.remove();
+      }
+    }
+
+    // Delete event
+    async function deleteEvent(eventId) {
+      if (!confirm('Are you sure you want to delete this event?')) return;
+
+      try {
+        const response = await fetch(`http://localhost:5000/events/${eventId}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.ok) {
+          alert('Event deleted successfully!');
+          await loadEvents();
+        } else {
+          alert('Error deleting event');
+        }
+      } catch (error) {
+        console.error('Error deleting event:', error);
+      }
+    }
+
+    // Update member role
+    async function updateMemberRole(studentId) {
+      const newRole = prompt('Enter new role (member/treasurer/secretary/vice_president):');
+      if (!newRole) return;
+
+      try {
+        const response = await fetch(`http://localhost:5000/memberships/${studentId}`, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            Role: newRole
+          })
+        });
+
+        if (response.ok) {
+          alert('Member role updated successfully!');
+          loadClubMembers();
+        } else {
+          alert('Error updating member role');
+        }
+      } catch (error) {
+        console.error('Error updating member role:', error);
+      }
+    }
+
+    // Remove member
+    async function removeMember(studentId) {
+      if (!confirm('Are you sure you want to remove this member?')) return;
+
+      try {
+        const response = await fetch(`http://localhost:5000/memberships/${studentId}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.ok) {
+          alert('Member removed successfully!');
+          loadClubMembers();
+        } else {
+          alert('Error removing member');
+        }
+      } catch (error) {
+        console.error('Error removing member:', error);
+      }
+    }
+
+    // Add new member
+    document.getElementById('addMemberForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const studentId = document.getElementById('studentId').value;
+      const role = document.getElementById('memberRole').value;
+
+      try {
+        const response = await fetch('http://localhost:5000/memberships', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            StudentID: studentId,
+            ClubID: facultyId,
+            Role: role,
+            JoinDate: new Date().toISOString().split('T')[0]
+          })
+        });
+
+        if (response.ok) {
+          alert('Member added successfully!');
+          hideAddMemberModal();
+          loadClubMembers();
+        } else {
+          const data = await response.json();
+          alert(data.message || 'Error adding member');
+        }
+      } catch (error) {
+        console.error('Error adding member:', error);
+      }
+    });
+
+    // Club creation functions
+    function showAddClubModal() {
+      document.getElementById('addClubModal').classList.remove('hidden');
+    }
+
+    function hideAddClubModal() {
+      document.getElementById('addClubModal').classList.add('hidden');
+    }
+
+    // Add club form submission
+    document.getElementById('addClubForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const clubName = document.getElementById('clubName').value;
+      const clubDomain = document.getElementById('clubDomain').value;
+
+      if (!clubName) {
+        alert('Please enter a club name');
+        return;
+      }
+
+      try {
+        const response = await fetch('http://localhost:5000/clubs', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            ClubName: clubName,
+            Domain: clubDomain
+          })
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.message || 'Error creating club');
+        }
+
+        alert('Club created successfully!');
+        hideAddClubModal();
+        fetchClubDetails();
+      } catch (error) {
+        console.error('Error creating club:', error);
+        alert(error.message || 'Error creating club');
+      }
+    });
+
+    // Add this function to load club members
+    async function loadClubMembers() {
+      try {
+        console.log('Loading club members for faculty ID:', facultyId);
+        const response = await fetch(`http://localhost:5000/clubs/${facultyId}/members`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.message || `HTTP error! status: ${response.status}`);
+        }
+        
+        const members = await response.json();
+        console.log('Received members:', members);
+        
+        const membersList = document.getElementById('clubMembersList');
+        membersList.innerHTML = '';
+        
+        if (!members || members.length === 0) {
+          membersList.innerHTML = '<p class="text-center">No members in your club yet</p>';
+          return;
+        }
+
+        members.forEach(member => {
+          membersList.innerHTML += `
+            <div class="glass p-4">
+              <h3 class="font-semibold">${member.Username}</h3>
+              <p>Email: ${member.Email}</p>
+              <p>Role: ${member.Role}</p>
+              <p>Joined: ${new Date(member.JoinDate).toLocaleDateString()}</p>
+            </div>
+          `;
+        });
+      } catch (error) {
+        console.error('Error loading club members:', error);
+        document.getElementById('clubMembersList').innerHTML = `
+          <div class="text-red-500 p-4">
+            <p>Error loading club members: ${error.message}</p>
+            <p>Please try refreshing the page.</p>
+          </div>
+        `;
+      }
+    }
+
+    // Add this function to load pending applications
+    async function loadPendingApplications() {
+      try {
+        const response = await fetch(`http://localhost:5000/clubs/${facultyId}/pending-applications`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const applications = await response.json();
+        const applicationsDiv = document.getElementById('pendingApplications');
+        applicationsDiv.innerHTML = '';
+        
+        if (applications.length === 0) {
+          applicationsDiv.innerHTML = '<p class="text-center">No pending applications</p>';
+          return;
+        }
+
+        applications.forEach(application => {
+          applicationsDiv.innerHTML += `
+            <div class="glass p-4">
+              <h3 class="font-semibold">${application.StudentName}</h3>
+              <p>Student ID: ${application.StudentID}</p>
+              <p>Email: ${application.StudentEmail}</p>
+              <p>Applied on: ${new Date(application.ApplicationDate).toLocaleDateString()}</p>
+              <div class="mt-2 space-x-2">
+                <button onclick="approveApplication(${application.ApplicationID})" class="bg-green-500 hover:bg-green-600 px-3 py-1 rounded">
+                  Approve
+                </button>
+                <button onclick="rejectApplication(${application.ApplicationID})" class="bg-red-500 hover:bg-red-600 px-3 py-1 rounded">
+                  Reject
+                </button>
+              </div>
+            </div>
+          `;
+        });
+      } catch (error) {
+        console.error('Error loading pending applications:', error);
+        document.getElementById('pendingApplications').innerHTML = '<p class="text-red-500">Error loading applications</p>';
+      }
+    }
+
+    // Function to approve application
+    async function approveApplication(applicationId) {
+      try {
+        const response = await fetch(`http://localhost:5000/applications/${applicationId}/approve`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to approve application');
+        }
+
+        alert('Application approved successfully!');
+        loadPendingApplications();
+        loadClubMembers();
+      } catch (error) {
+        console.error('Error approving application:', error);
+        alert('Error approving application: ' + error.message);
+      }
+    }
+
+    // Function to reject application
+    async function rejectApplication(applicationId) {
+      try {
+        const response = await fetch(`http://localhost:5000/applications/${applicationId}/reject`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to reject application');
+        }
+
+        alert('Application rejected successfully!');
+        loadPendingApplications();
+      } catch (error) {
+        console.error('Error rejecting application:', error);
+        alert('Error rejecting application: ' + error.message);
+      }
+    }
+
+    // Update the initialization to include loadPendingApplications
+    async function initializeDashboard() {
+      try {
+        const clubResponse = await fetch(`http://localhost:5000/clubs/faculty/${facultyId}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (clubResponse.status === 404) {
+          // No club found, show club creation modal
+          showAddClubModal();
+        } else if (!clubResponse.ok) {
+          throw new Error('Error checking club status');
+        } else {
+          // Club exists, proceed with normal initialization
+          fetchClubDetails();
+          loadPendingApplications();
+          loadClubMembers();
+          await loadEvents();
+        }
+      } catch (error) {
+        console.error('Error initializing dashboard:', error);
+        alert('Error initializing dashboard. Please try again.');
+      }
+    }
+
+    // Replace the direct initialization with the new function
+    initializeDashboard();
+  </script>
+</body>
+</html>

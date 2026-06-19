@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClubConnect | Register Event</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'League Spartan', sans-serif;
+      background: linear-gradient(120deg, #0f0c29, #302b63, #24243e);
+      color: white;
+    }
+    .glass {
+      backdrop-filter: blur(20px);
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 1rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+    }
+    .card-hover:hover {
+      transform: scale(1.03);
+      transition: transform 0.3s ease;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <!-- Navbar -->
+  <header class="fixed top-0 w-full bg-white/10 backdrop-blur-md z-50 py-4 px-6 flex justify-between items-center">
+    <h1 class="text-2xl font-bold">ClubConnect</h1>
+    <nav class="space-x-4">
+      <a href="student_dashboard.html" class="font-semibold hover:text-pink-300">Dashboard</a>
+      <a href="upcoming_events.html" class="font-semibold hover:text-pink-300">Upcoming</a>
+      <a href="ongoing_events.html" class="font-semibold hover:text-pink-300">Ongoing</a>
+      <a href="register_event.html" class="font-semibold text-pink-300">Register</a>
+      <a href="profile.html" class="font-semibold hover:text-pink-300">Profile</a>
+      <a href="login.html" class="bg-red-500 px-3 py-1 rounded hover:bg-red-600">Logout</a>
+    </nav>
+  </header>
+
+  <main class="flex-grow pt-24 px-4 sm:px-8 flex justify-center">
+    <div class="glass w-full max-w-lg p-8 my-8">
+      <h2 class="text-2xl font-bold text-center mb-6">📝 Register for Event</h2>
+      <form id="registerForm" class="space-y-4">
+        <div>
+          <label for="fullName" class="block mb-1 font-semibold">Full Name</label>
+          <input type="text" id="fullName" name="fullName" placeholder="Enter your name" required
+                 class="w-full p-3 rounded bg-white text-black" />
+        </div>
+        <div>
+          <label for="email" class="block mb-1 font-semibold">Email</label>
+          <input type="email" id="email" name="email" placeholder="you@example.com" required
+                 class="w-full p-3 rounded bg-white text-black" />
+        </div>
+        <div>
+          <label for="eventSelect" class="block mb-1 font-semibold">Select Event</label>
+          <select id="eventSelect" name="eventSelect" required class="w-full p-3 rounded bg-white text-black">
+            <option value="ai_bootcamp">AI Bootcamp</option>
+            <option value="hackathon_2025">Hackathon 2025</option>
+            <option value="design_workshop">Design Thinking Workshop</option>
+            <option value="network_mixer">Networking Mixer</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full bg-pink-500 hover:bg-pink-600 transition py-3 rounded text-white font-semibold">
+          Register
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="text-center py-4 bg-black/80">
+    &copy; 2025 ClubConnect. All rights reserved.
+  </footer>
+
+  <script>
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      // TODO: Integrate registration API call here
+      alert('Registration successful!');
+      window.location.href = 'student_dashboard.html';
+    });
+  </script>
+</body>
+</html>
