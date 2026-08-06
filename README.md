@@ -1,4 +1,4 @@
-# Club Management System
+# CampusHub
 
 A web-based application for managing student clubs, events, and registrations. Built with Node.js, Express, SQLite, and vanilla JavaScript.
 
